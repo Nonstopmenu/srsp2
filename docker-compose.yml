@@ -1,0 +1,25 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: salon_db
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"   # <- порт хоста изменён на 5433 (вместо 5432)
+
+  web:
+    build: .
+    depends_on:
+      - db
+    environment:
+      # Для связи между контейнерами используем имя сервиса db и внутренний порт 5432
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@db:5432/salon_db
+    ports:
+      - "8000:8000"
+
+volumes:
+  db-data:
